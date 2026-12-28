@@ -1,0 +1,9 @@
+{
+  "name": "aireaderm3-ota",
+  "installCommand": "",
+  "buildCommand": "",
+  "assets": {
+    "directory": "./",
+    "notFoundStrategy": "404Page"
+  }
+}

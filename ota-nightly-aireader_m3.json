@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "product": "KeyInk OS",
+  "board": "aireader_m3",
+  "channel": "nightly",
+  "status": "update_available",
+  "version": "dev-1.0.2",
+  "file": "firmware/KeyInkOS-dev-1.0.2-aireader_m3.bin",
+  "bytes": 5295360,
+  "sha256": "559516d753d66cf49ece8c0bee8845f1d414046abfc7730a1a55dc44d17e25d8",
+  "approved": true,
+  "hardwareAccepted": true,
+  "chipId": 9,
+  "flashBytes": 16777216
+}
