@@ -1,6 +1,6 @@
 {
   "name": "KeyInk OS · AI Reader M3",
-  "version": "dev-1.0.2",
+  "version": "dev-1.0.6",
   "new_install_prompt_erase": true,
   "builds": [
     {

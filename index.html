@@ -87,6 +87,27 @@
   }
   .download-btn:hover { background: #1c1c1a; color: #fff; }
   .download-btn svg { width: 16px; height: 16px; flex: none; }
+  .channels { display: flex; gap: 8px; margin: 0 0 18px; }
+  .channel {
+    flex: 1; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid #e2e0da; background: #fff; color: #6b6a64;
+    font-size: 13px; cursor: pointer; font-family: inherit;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .channel .ch-ver { font-variant-numeric: tabular-nums; color: #85847d; }
+  .channel.is-active { border-color: #1c1c1a; color: #1c1c1a; background: #faf9f6; }
+  .channel.is-active .ch-ver { color: #1c1c1a; }
+  .channel:disabled { opacity: .55; cursor: not-allowed; }
+  .channel-empty {
+    display: none; margin: 0 0 16px; padding: 10px 14px; border-radius: 8px;
+    background: #faf9f6; border: 1px dashed #d8d6cf; color: #6b6a64; font-size: 12.5px;
+  }
+  .channel-empty.is-visible { display: block; }
+  .is-hidden { display: none !important; }
+  .changelog { margin: 0 0 20px; }
+  .changelog h2 { margin: 0 0 6px; font-size: 13px; color: #6b6a64; font-weight: 600; }
+  .changelog ul { margin: 0; padding-left: 18px; font-size: 13px; }
+  .changelog li { margin-bottom: 3px; }
   .howto {
     width: 100%; max-width: 460px;
     border: 1px solid #ebe9e3; border-radius: 10px; background: #faf9f6;
@@ -117,6 +138,10 @@
     .alt-divider::before, .alt-divider::after { background: #2e2e2a; }
     .download-btn { border-color: #eceae4; background: transparent; color: #eceae4; }
     .download-btn:hover { background: #eceae4; color: #1c1c1a; }
+    .channel { border-color: #2e2e2a; background: #1c1c1a; color: #a5a39b; }
+    .channel.is-active { border-color: #eceae4; color: #eceae4; background: #20201e; }
+    .channel.is-active .ch-ver { color: #eceae4; }
+    .channel-empty { background: #20201e; border-color: #3a3a35; color: #a5a39b; }
     .howto { border-color: #2e2e2a; background: #20201e; }
     .howto-body { border-top-color: #2e2e2a; }
     code { background: #2a2a26; }
@@ -131,12 +156,23 @@
 
   <dl class="meta">
     <dt>设备</dt><dd>AI Reader M3（ESP32-S3 / 16MB）</dd>
-    <dt>固件版本</dt><dd>dev-1.0.2</dd>
-    <dt>更新时间</dt><dd>2026-12-28 14:44</dd>
-    <dt>镜像</dt><dd>factory 7.1MB（含引导与分区表）</dd>
+    <dt>固件版本</dt><dd id="meta-version">dev-1.0.6</dd>
+    <dt>更新时间</dt><dd id="meta-updated">2026-12-29 16:37</dd>
+    <dt>镜像</dt><dd id="meta-image">factory 5.1MB（含引导与分区表）</dd>
   </dl>
 
-  <ol>
+  <div class="channels" role="tablist" aria-label="更新通道">
+    <button type="button" class="channel is-active" id="channel-nightly" role="tab" aria-selected="true">预览版 <span class="ch-ver" id="ver-nightly">dev-1.0.6</span></button>
+    <button type="button" class="channel" id="channel-stable" role="tab" aria-selected="false">稳定版 <span class="ch-ver" id="ver-stable">暂无发布</span></button>
+  </div>
+  <p class="channel-empty" id="channel-empty">稳定版暂无发布，当前仅提供预览版。</p>
+
+  <div class="changelog" id="changelog" hidden>
+    <h2 id="changelog-title">更新说明</h2>
+    <ul id="changelog-list"></ul>
+  </div>
+
+  <ol id="steps">
     <li>用 <strong>Chrome 或 Edge 桌面版</strong>打开本页（手机浏览器不支持）。</li>
     <li>用 USB 线连接阅读器与电脑。</li>
     <li>点下方按钮，在弹窗中选择串口并确认。</li>
@@ -153,16 +189,16 @@
 
   <div class="alt">
     <div class="alt-divider"><span>或者</span></div>
-    <a class="download-btn" href="firmware.factory.bin" download="KeyInk OS-dev-1.0.2.bin">
+    <a class="download-btn" id="download-btn" href="firmware.factory.bin" download="KeyInk OS-dev-1.0.6.bin">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
       下载固件到本地自行刷写
     </a>
     <details class="howto">
       <summary>查看自行刷写方法</summary>
       <div class="howto-body">
-        <p>下载 <code>KeyInk OS-dev-1.0.2.bin</code>（完整 factory 镜像，含引导与分区表），按下面任一方式刷入：</p>
+        <p>下载 <code id="howto-file">KeyInk OS-dev-1.0.6.bin</code>（完整 factory 镜像，含引导与分区表），按下面任一方式刷入：</p>
         <ul>
-          <li>命令行：<code>esptool.py --chip esp32s3 write_flash 0x0 "KeyInk OS-dev-1.0.2.bin"</code></li>
+          <li>命令行：<code id="howto-cmd">esptool.py --chip esp32s3 write_flash 0x0 "KeyInk OS-dev-1.0.6.bin"</code></li>
           <li>图形工具：乐鑫 Flash Download Tool，芯片选 ESP32-S3，地址填 <code>0x0</code>。</li>
         </ul>
       </div>
@@ -190,6 +226,113 @@
     tip.style.display = "block";
     tip.textContent = "提示：当前浏览器不支持 Web Serial 接口。请使用桌面版 Chrome 或 Edge，并通过 HTTPS 访问本页。";
   }
+  (function () {
+    var state = {
+      channel: "nightly",
+      channels: {
+        nightly: { available: true, version: "dev-1.0.6", notes: [] },
+        stable: { available: false, version: "", notes: [] }
+      }
+    };
+    var els = {
+      install: document.querySelector(".install"),
+      alt: document.querySelector(".alt"),
+      steps: document.getElementById("steps"),
+      empty: document.getElementById("channel-empty"),
+      changelog: document.getElementById("changelog"),
+      changelogTitle: document.getElementById("changelog-title"),
+      changelogList: document.getElementById("changelog-list"),
+      metaVersion: document.getElementById("meta-version"),
+      metaUpdated: document.getElementById("meta-updated"),
+      metaImage: document.getElementById("meta-image"),
+      btnNightly: document.getElementById("channel-nightly"),
+      btnStable: document.getElementById("channel-stable"),
+      verNightly: document.getElementById("ver-nightly"),
+      verStable: document.getElementById("ver-stable"),
+      download: document.getElementById("download-btn"),
+      howtoFile: document.getElementById("howto-file"),
+      howtoCmd: document.getElementById("howto-cmd")
+    };
+    var defaultUpdated = els.metaUpdated.textContent;
+    var defaultImage = els.metaImage.textContent;
+
+    function render() {
+      var ch = state.channel;
+      var info = state.channels[ch];
+      els.btnNightly.classList.toggle("is-active", ch === "nightly");
+      els.btnStable.classList.toggle("is-active", ch === "stable");
+      els.btnNightly.setAttribute("aria-selected", ch === "nightly" ? "true" : "false");
+      els.btnStable.setAttribute("aria-selected", ch === "stable" ? "true" : "false");
+      els.verNightly.textContent = state.channels.nightly.available ? state.channels.nightly.version : "暂无发布";
+      els.verStable.textContent = state.channels.stable.available ? state.channels.stable.version : "暂无发布";
+
+      var show = info.available;
+      els.install.classList.toggle("is-hidden", !show);
+      els.alt.classList.toggle("is-hidden", !show);
+      els.steps.classList.toggle("is-hidden", !show);
+      els.changelog.hidden = !(show && info.notes.length > 0);
+      els.empty.classList.toggle("is-visible", !show);
+      if (!show) {
+        els.empty.textContent = (ch === "stable" ? "稳定版" : "预览版") + "暂无发布。";
+        els.metaVersion.textContent = "暂无发布";
+        els.metaUpdated.textContent = "—";
+        els.metaImage.textContent = "—";
+        return;
+      }
+      els.metaVersion.textContent = info.version;
+      els.metaUpdated.textContent = defaultUpdated;
+      els.metaImage.textContent = defaultImage;
+      var filename = "KeyInk OS-" + info.version + ".bin";
+      els.download.setAttribute("download", filename);
+      els.howtoFile.textContent = filename;
+      els.howtoCmd.textContent = 'esptool.py --chip esp32s3 write_flash 0x0 "' + filename + '"';
+      els.changelogTitle.textContent = "更新说明（" + info.version + "）";
+      els.changelogList.innerHTML = "";
+      info.notes.forEach(function (line) {
+        var li = document.createElement("li");
+        li.textContent = line;
+        els.changelogList.appendChild(li);
+      });
+    }
+
+    function selectChannel(ch) {
+      state.channel = ch;
+      render();
+    }
+    els.btnNightly.addEventListener("click", function () { selectChannel("nightly"); });
+    els.btnStable.addEventListener("click", function () { selectChannel("stable"); });
+
+    function loadChannel(ch, manifestUrl, notesUrl) {
+      var info = state.channels[ch];
+      return fetch(manifestUrl, { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (m) {
+          if (m && m.status === "update_available" && m.version) {
+            info.available = true;
+            info.version = m.version;
+          } else {
+            info.available = false;
+            info.version = "";
+          }
+          return fetch(notesUrl, { cache: "no-store" });
+        })
+        .then(function (r) { return r.ok ? r.text() : ""; })
+        .then(function (txt) {
+          var lines = txt.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+          info.notes = lines.length > 1 ? lines.slice(1) : [];
+        })
+        .catch(function () {});
+    }
+
+    Promise.all([
+      loadChannel("nightly", "ota-nightly-aireader_m3.json", "ota-notes-nightly-aireader_m3.txt"),
+      loadChannel("stable", "ota-aireader_m3.json", "ota-notes-aireader_m3.txt")
+    ]).then(function () {
+      if (!state.channels.nightly.available && state.channels.stable.available) state.channel = "stable";
+      render();
+    });
+    render();
+  })();
 </script>
 </body>
 </html>
