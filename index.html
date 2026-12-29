@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CrossMux · AI Reader M3 刷机</title>
+<title>KeyInk OS · AI Reader M3 刷机</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -75,6 +75,33 @@
     border-bottom: 1px dashed #c9c7c0;
   }
   .restore-link:hover { color: #1c1c1a; }
+  .alt { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 18px 0 4px; }
+  .alt-divider { display: flex; align-items: center; gap: 10px; width: 100%; color: #9a988f; font-size: 12px; }
+  .alt-divider::before, .alt-divider::after { content: ""; flex: 1; height: 1px; background: #ecebe6; }
+  .download-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 24px; border-radius: 10px;
+    border: 1px solid #1c1c1a; background: #fff; color: #1c1c1a;
+    font-size: 14px; font-weight: 500; text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .download-btn:hover { background: #1c1c1a; color: #fff; }
+  .download-btn svg { width: 16px; height: 16px; flex: none; }
+  .howto {
+    width: 100%; max-width: 460px;
+    border: 1px solid #ebe9e3; border-radius: 10px; background: #faf9f6;
+    font-size: 12.5px; color: #6b6a64;
+  }
+  .howto summary {
+    cursor: pointer; padding: 10px 14px; list-style: none;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .howto summary::-webkit-details-marker { display: none; }
+  .howto summary::after { content: "展开"; color: #85847d; font-size: 12px; }
+  .howto[open] summary::after { content: "收起"; }
+  .howto-body { padding: 0 14px 12px; border-top: 1px solid #ebe9e3; }
+  .howto p, .howto ul { margin: 8px 0 0; }
+  .howto ul { padding-left: 18px; }
   code {
     padding: 1px 5px;
     border-radius: 4px;
@@ -86,6 +113,12 @@
     main { background: #1c1c1a; border-color: #2e2e2a; box-shadow: none; }
     .meta { background: #20201e; border-color: #2e2e2a; }
     .notes { border-top-color: #2e2e2a; }
+    .alt-divider { color: #8a887f; }
+    .alt-divider::before, .alt-divider::after { background: #2e2e2a; }
+    .download-btn { border-color: #eceae4; background: transparent; color: #eceae4; }
+    .download-btn:hover { background: #eceae4; color: #1c1c1a; }
+    .howto { border-color: #2e2e2a; background: #20201e; }
+    .howto-body { border-top-color: #2e2e2a; }
     code { background: #2a2a26; }
     .unsupported { background: #3a211b; border-color: #5c3127; color: #f0b3a2; }
   }
@@ -93,12 +126,13 @@
 </head>
 <body>
 <main>
-  <h1>CrossMux · AI Reader M3</h1>
+  <h1>KeyInk OS · AI Reader M3</h1>
   <p class="sub">网页一键刷机 · 无需安装任何软件</p>
 
   <dl class="meta">
     <dt>设备</dt><dd>AI Reader M3（ESP32-S3 / 16MB）</dd>
-    <dt>固件版本</dt><dd>2.0.0-dev-main · 2026-11-25</dd>
+    <dt>固件版本</dt><dd>dev-1.0.2</dd>
+    <dt>更新时间</dt><dd>2026-12-28 14:44</dd>
     <dt>镜像</dt><dd>factory 7.1MB（含引导与分区表）</dd>
   </dl>
 
@@ -117,6 +151,24 @@
     </esp-web-install-button>
   </div>
 
+  <div class="alt">
+    <div class="alt-divider"><span>或者</span></div>
+    <a class="download-btn" href="firmware.factory.bin" download="KeyInk OS-dev-1.0.2.bin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      下载固件到本地自行刷写
+    </a>
+    <details class="howto">
+      <summary>查看自行刷写方法</summary>
+      <div class="howto-body">
+        <p>下载 <code>KeyInk OS-dev-1.0.2.bin</code>（完整 factory 镜像，含引导与分区表），按下面任一方式刷入：</p>
+        <ul>
+          <li>命令行：<code>esptool.py --chip esp32s3 write_flash 0x0 "KeyInk OS-dev-1.0.2.bin"</code></li>
+          <li>图形工具：乐鑫 Flash Download Tool，芯片选 ESP32-S3，地址填 <code>0x0</code>。</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
   <p class="unsupported" id="unsupported-tip"></p>
 
   <div class="notes">
@@ -127,7 +179,7 @@
       <li>刷机过程中不要拔线或关闭页面。</li>
       <li>若无法识别串口，换一根能传数据的 USB 线，或换一个 USB 口再试。</li>
     </ul>
-    <a class="restore-link" href="./restore/index.html">需要恢复原厂系统？前往恢复页面 →</a>
+    <a class="restore-link" href="https://cn.ai-reader.com.cn/" target="_blank" rel="noopener">需要恢复原厂系统？点此前往官网恢复</a>
   </div>
 </main>
 
