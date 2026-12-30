@@ -156,13 +156,13 @@
 
   <dl class="meta">
     <dt>设备</dt><dd>AI Reader M3（ESP32-S3 / 16MB）</dd>
-    <dt>固件版本</dt><dd id="meta-version">dev-1.0.6</dd>
-    <dt>更新时间</dt><dd id="meta-updated">2026-12-29 16:37</dd>
+    <dt>固件版本</dt><dd id="meta-version">dev-1.0.7</dd>
+    <dt>更新时间</dt><dd id="meta-updated">2026-12-30 14:45</dd>
     <dt>镜像</dt><dd id="meta-image">factory 5.1MB（含引导与分区表）</dd>
   </dl>
 
   <div class="channels" role="tablist" aria-label="更新通道">
-    <button type="button" class="channel is-active" id="channel-nightly" role="tab" aria-selected="true">预览版 <span class="ch-ver" id="ver-nightly">dev-1.0.6</span></button>
+    <button type="button" class="channel is-active" id="channel-nightly" role="tab" aria-selected="true">预览版 <span class="ch-ver" id="ver-nightly">dev-1.0.7</span></button>
     <button type="button" class="channel" id="channel-stable" role="tab" aria-selected="false">稳定版 <span class="ch-ver" id="ver-stable">暂无发布</span></button>
   </div>
   <p class="channel-empty" id="channel-empty">稳定版暂无发布，当前仅提供预览版。</p>
@@ -189,16 +189,16 @@
 
   <div class="alt">
     <div class="alt-divider"><span>或者</span></div>
-    <a class="download-btn" id="download-btn" href="firmware.factory.bin" download="KeyInk OS-dev-1.0.6.bin">
+    <a class="download-btn" id="download-btn" href="firmware.factory.bin" download="KeyInk OS-dev-1.0.7.bin">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
       下载固件到本地自行刷写
     </a>
     <details class="howto">
       <summary>查看自行刷写方法</summary>
       <div class="howto-body">
-        <p>下载 <code id="howto-file">KeyInk OS-dev-1.0.6.bin</code>（完整 factory 镜像，含引导与分区表），按下面任一方式刷入：</p>
+        <p>下载 <code id="howto-file">KeyInk OS-dev-1.0.7.bin</code>（完整 factory 镜像，含引导与分区表），按下面任一方式刷入：</p>
         <ul>
-          <li>命令行：<code id="howto-cmd">esptool.py --chip esp32s3 write_flash 0x0 "KeyInk OS-dev-1.0.6.bin"</code></li>
+          <li>命令行：<code id="howto-cmd">esptool.py --chip esp32s3 write_flash 0x0 "KeyInk OS-dev-1.0.7.bin"</code></li>
           <li>图形工具：乐鑫 Flash Download Tool，芯片选 ESP32-S3，地址填 <code>0x0</code>。</li>
         </ul>
       </div>
@@ -230,7 +230,7 @@
     var state = {
       channel: "nightly",
       channels: {
-        nightly: { available: true, version: "dev-1.0.6", notes: [] },
+        nightly: { available: true, version: "dev-1.0.7", notes: [] },
         stable: { available: false, version: "", notes: [] }
       }
     };
