@@ -117,6 +117,8 @@
     .tag-version { top: 40px; right: 0; }
     .tag-ready { bottom: 48px; left: -6px; display: flex; align-items: center; gap: 9px; }
     .tag-ready i { width: 8px; height: 8px; background: #c8932b; border-radius: 50%; box-shadow: 0 0 0 4px rgba(200,147,43,.14); }
+    .tag-ready.is-connected i { background: #3f9d63; box-shadow: 0 0 0 4px rgba(63,157,99,.16); }
+    .tag-ready.is-disconnected i { background: #b4543c; box-shadow: 0 0 0 4px rgba(180,84,60,.14); }
 
     .workspace {
       display: grid; grid-template-columns: 1.22fr .78fr; gap: 20px;
@@ -325,7 +327,7 @@
             <div class="reader-footer"><span>AI READER M3</span><b>01</b></div>
           </div>
         </div>
-        <div class="float-tag tag-ready"><i></i><span><strong>设备已就绪</strong>等待连接 USB</span></div>
+        <div class="float-tag tag-ready" id="device-status"><i></i><span><strong id="device-status-title">设备已就绪</strong><span id="device-status-detail">等待连接 USB</span></span></div>
       </div>
     </section>
 
@@ -425,6 +427,54 @@
     if (!("serial" in navigator) || !window.isSecureContext) {
       showFlashFallback("当前环境无法使用网页刷机。请用桌面版 Chrome 或 Edge，并通过 HTTPS 打开本页。", true);
     } else {
+      var statusWrap = document.getElementById("device-status");
+      var statusTitle = document.getElementById("device-status-title");
+      var statusDetail = document.getElementById("device-status-detail");
+      var grantedPorts = new Set();
+
+      function setDeviceStatus(mode) {
+        statusWrap.classList.toggle("is-connected", mode === "connected");
+        statusWrap.classList.toggle("is-disconnected", mode === "disconnected");
+        if (mode === "connected") {
+          statusTitle.textContent = "设备已连接";
+          statusDetail.textContent = "可以开始刷写";
+        } else if (mode === "disconnected") {
+          statusTitle.textContent = "设备已断开";
+          statusDetail.textContent = "重新连接 USB";
+        } else {
+          statusTitle.textContent = "设备已就绪";
+          statusDetail.textContent = "等待连接 USB";
+        }
+      }
+
+      function refreshDeviceStatus() {
+        setDeviceStatus(grantedPorts.size > 0 ? "connected" : "idle");
+      }
+
+      navigator.serial.addEventListener("connect", function (event) {
+        grantedPorts.add(event.target);
+        refreshDeviceStatus();
+      });
+      navigator.serial.addEventListener("disconnect", function (event) {
+        grantedPorts.delete(event.target);
+        setDeviceStatus(grantedPorts.size > 0 ? "connected" : "disconnected");
+      });
+      navigator.serial.getPorts().then(function (ports) {
+        ports.forEach(function (port) { grantedPorts.add(port); });
+        refreshDeviceStatus();
+      }).catch(function () {});
+
+      function pollGrantedPorts(attempts) {
+        navigator.serial.getPorts().then(function (ports) {
+          if (ports.length > 0) {
+            ports.forEach(function (port) { grantedPorts.add(port); });
+            refreshDeviceStatus();
+          } else if (attempts > 0) {
+            window.setTimeout(function () { pollGrantedPorts(attempts - 1); }, 500);
+          }
+        }).catch(function () {});
+      }
+
       flashButton.addEventListener("click", function () {
         var internalButton = flashEngine.shadowRoot && flashEngine.shadowRoot.querySelector("button");
         if (!internalButton) {
@@ -435,6 +485,7 @@
         flashButton.disabled = true;
         flashButton.setAttribute("aria-busy", "true");
         internalButton.click();
+        pollGrantedPorts(20);
         window.setTimeout(function () {
           flashButton.disabled = false;
           flashButton.removeAttribute("aria-busy");
